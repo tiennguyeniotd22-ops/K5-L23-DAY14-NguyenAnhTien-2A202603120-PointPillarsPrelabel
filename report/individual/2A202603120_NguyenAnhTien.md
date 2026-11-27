@@ -14,18 +14,26 @@ Ghi **trước** khi chạy `scripts/pp_sweep.py`, rồi commit và push ngay (l
 
 | Cấu hình | Xóa | Thêm | Sửa | Chi phí |
 |---|---:|---:|---:|---:|
-| Gốc | | | | |
-| `best_config.json` | | | | |
+| Gốc | 70 | 3 | 3 | 25,5 |
+| `best_config.json` | 11 | 11 | 2 | 15,3 |
 
-- Tham số đã đổi trong `best_config.json`: ...
-- Kết quả leave-one-out (dán các dòng `scripts/pp_sweep.py` in ra): ...
-- Cấu hình có ổn định trên từng frame không? Vì sao tôi vẫn chọn (hoặc không chọn) nó: ...
+Sweep thử 15 cấu hình. Cấu hình dùng cho tập B tăng `score_thr` từ 0,1 lên 0,5 và giữ `min_points=0`. Ở ngưỡng 0,5, cả ba giá trị `min_points` (0, 5, 10) đều đạt tổng chi phí thấp nhất trên tập A là 15,3.
+
+Kết quả leave-one-out từ `scripts/pp_sweep.py`
+
+```text
+s01f47: cấu hình chọn {'score_thr': '0.5', 'min_points': '0'} → 6.4 (tốt nhất có thể 5.3)
+s03f11: cấu hình chọn {'score_thr': '0.5', 'min_points': '0'} → 4.8 (tốt nhất có thể 2.9)
+s05f34: cấu hình chọn {'score_thr': '0.4', 'min_points': '0'} → 7.7 (tốt nhất có thể 4.1)
+```
+
+Hai trong ba lượt chọn ngưỡng 0,5. Khi giữ riêng frame `s05f34` để chấm, hai frame còn lại chọn ngưỡng 0,4. Trên `s05f34`, lựa chọn đó có chi phí 7,7 so với 4,1 ở ngưỡng 0,5.
 
 ## 3. Trước/sau (bước 8)
 
-![so sánh](../../d14_2A202603120/compare/<frame>.jpg)
+![So sánh cấu hình gốc và cấu hình đã tune trên frame s05f34](../../d14_2A202603120/compare/s05f34.jpg)
 
-- `scripts/pp_compare.py` báo giảm (hoặc tăng) ...% công sửa trên tập A.
+- Trên ba frame tập A, `scripts/pp_compare.py` đo được tổng chi phí giảm 40%, từ 25,5 xuống 15,3. Riêng frame `s05f34` trong hình giảm từ 12,2 xuống 4,1.
 - Dự đoán ở mục 1 đúng hay sai? Giải thích bằng số box xóa/thêm/sửa: ...
 
 ## 4. Tập B
@@ -40,4 +48,6 @@ Số đo từ `scripts/pp_prelabel.py --frames d14_2A202603120/frames_B.txt --co
 
 ## 5. Giới hạn
 
-- Nêu ít nhất 2 giới hạn (ví dụ: chỉ 3 frame tune; model KITTI không có Truck/Bus; chi phí là công thức, chưa phải thời gian sửa thật): ...
+- Sweep chỉ dùng ba frame tập A. Kết quả leave-one-out cho thấy ngưỡng được chọn phụ thuộc vào các frame dùng để tune.
+- PointPillars học trên KITTI với ba lớp Car, Cyclist và Pedestrian. Pipeline VF suy ra Truck và Bus từ kích thước hộp nên cần kiểm tra hai lớp này trên ảnh và đám mây điểm.
+- Chi phí được tính theo trọng số 0,3 cho một lần xóa, 1 cho một lần thêm và 0,5 cho một lần sửa. Muốn biết thời gian thao tác thực tế trên CVAT cần đo riêng.
